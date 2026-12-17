@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Marvel Movies — Release Order</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Oswald (cinematic display) & Inter (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            marvel: {
+              red: '#E62429',
+              dark: '#0A0A0C',
+              card: '#141418',
+              border: '#26262E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A35;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E62429;
+    }
+    /* Subtle radial ambient glow behind hero */
+    .hero-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(230, 36, 41, 0.24) 0%, rgba(10, 10, 12, 0) 65%);
+    }
+    /* Hide scrollbar for horizontal filter strip on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Watched card state */
+    .card-watched {
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, rgba(20, 20, 24, 0.95) 100%);
+    }
+    .card-watched .movie-title {
+      color: #D1FAE5;
+    }
+    /* Pulse highlight for 'Next Up' or 'Random Pick' */
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(230, 36, 41, 0.85); transform: scale(1); }
+      40% { box-shadow: 0 0 0 14px rgba(230, 36, 41, 0); transform: scale(1.02); }
+      70% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); transform: scale(1.01); }
+      100% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); transform: scale(1); }
+    }
+    .highlight-pick {
+      animation: pulseHighlight 1.6s ease-in-out 2;
+      border-color: #E62429 !important;
+      z-index: 20;
+    }
+    /* Modal entrance */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0A0A0C] text-zinc-100 font-sans antialiased min-h-screen selection:bg-[#E62429] selection:text-white">
+
+  <!-- Confetti Canvas for Milestone Celebrations -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- Ambient Background Glow -->
+  <div class="fixed inset-0 hero-glow pointer-events-none z-0"></div>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+    <!-- Header & Hero Section -->
+    <header class="pt-10 pb-6 sm:pt-14 sm:pb-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 mb-5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold tracking-widest uppercase">
+        <span class="w-2 h-2 rounded-full bg-[#E62429] animate-pulse"></span>
+        Interactive Catalog • 1986 – Dec 2026
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight uppercase leading-none mb-4">
+        <span class="inline-block bg-[#E62429] text-white px-3 sm:px-4 py-0.5 rounded-md mr-2 shadow-lg shadow-red-900/40">ALL MARVEL</span>
+        <span class="text-white">MOVIES</span>
+        <span class="block text-2xl sm:text-3xl lg:text-4xl text-zinc-400 font-semibold tracking-widest mt-2">— Release Order —</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-sm sm:text-base text-zinc-400 leading-relaxed mt-3">
+        87 entries: MCU, X-Men, Fantastic Four, Spider-Man, Venom, Spider-Verse, Daredevil series, Blade and more <span class="text-zinc-300 font-medium">(as of December 2026)</span>
+      </p>
+
+      <!-- Hero Action Buttons: Next Up Recommender & Random Pick -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <button id="nextUpMcuBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E62429] hover:bg-red-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-red-900/35 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+          <span>Next Unwatched MCU</span>
+        </button>
+
+        <button id="nextUpAnyBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-zinc-500 active:scale-95 text-zinc-100 text-xs sm:text-sm font-semibold transition-all">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+          <span>Next Up (Any)</span>
+        </button>
+
+        <button id="randomPickBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 hover:border-amber-400 active:scale-95 text-amber-300 text-xs sm:text-sm font-semibold transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+          </svg>
+          <span>Random Unwatched</span>
+        </button>
+      </div>
+
+      <!-- Watched Tracker & Backup Card -->
+      <div class="mt-7 max-w-3xl mx-auto bg-zinc-900/75 backdrop-blur-md border border-zinc-800/80 rounded-2xl p-4 sm:p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-sm font-semibold text-white">Watched Tracker</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span id="watchedStatsText" class="text-sm font-bold text-emerald-400">Watched: 0 / 87 (0%)</span>
+            <span class="hidden sm:inline text-zinc-700">|</span>
+            <button id="toggleAnalyticsBtn" class="text-xs font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1 transition-colors">
+              <svg class="w-3.5 h-3.5 text-[#E62429]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+              Stats
+            </button>
+            <button id="exportBtn" class="text-xs text-zinc-400 hover:text-blue-400 transition-colors" title="Export progress as JSON">Export</button>
+            <button id="importBtn" class="text-xs text-zinc-400 hover:text-amber-400 transition-colors" title="Import progress from JSON">Import</button>
+            <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+            <button id="resetWatchedBtn" class="text-xs text-zinc-500 hover:text-red-400 transition-colors underline underline-offset-2 hidden">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="watchedProgressBar" class="h-full bg-gradient-to-r from-[#E62429] via-amber-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <!-- Collapsible Universe Breakdown Analytics Dashboard -->
+        <div id="analyticsPanel" class="hidden mt-5 pt-4 border-t border-zinc-800/80 text-left">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Universe Breakdown <span class="text-zinc-500 font-normal normal-case">(click any bar to filter)</span></h3>
+            <span id="avgRatingStat" class="text-xs font-medium text-amber-300">Avg Rating: —</span>
+          </div>
+          <div id="universeAnalyticsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Control Bar: Search, Filters, Sort, View Switcher -->
+    <section class="sticky top-0 z-30 bg-[#0A0A0C]/88 backdrop-blur-xl border-y border-zinc-800/80 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3.5 mb-6 shadow-xl">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <!-- Row 1: Search + Filters + Sort + View Mode -->
+        <div class="flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center">
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search title, year, or universe... (press '/' to focus)"
+              class="w-full pl-10 pr-10 py-2.5 bg-zinc-900/90 border border-zinc-800 focus:border-[#E62429] rounded-xl text-sm text-white placeholder-zinc-500 outline-none transition-all"
+            />
+            <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white p-1" aria-label="Clear search">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Controls Row -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+            <!-- Status Filter Dropdown -->
+            <select id="statusFilterSelect" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-200 focus:border-[#E62429] outline-none cursor-pointer">
+              <option value="all">All Status</option>
+              <option value="unwatched">Unwatched</option>
+              <option value="watched">Watched</option>
+              <option value="rated">Rated (★)</option>
+              <option value="notes">Has Notes</option>
+            </select>
+
+            <!-- Sort Dropdown -->
+            <select id="sortSelect" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-200 focus:border-[#E62429] outline-none cursor-pointer">
+              <option value="id-asc">Order: 1 → 87</option>
+              <option value="id-desc">Order: 87 → 1</option>
+              <option value="year-desc">Year: Newest</option>
+              <option value="year-asc">Year: Oldest</option>
+              <option value="rating-desc">My Rating: High</option>
+            </select>
+
+            <!-- View Switcher: Grid | List | Timeline -->
+            <div class="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800 shrink-0" role="group" aria-label="View mode">
+              <button data-view="grid" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-[#E62429] text-white" title="Grid View">
+                Grid
+              </button>
+              <button data-view="list" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white" title="Compact List View">
+                List
+              </button>
+              <button data-view="timeline" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white" title="Vertical Timeline View">
+                Timeline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Universe Filter Pills -->
+        <div id="universeFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Count -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+      <p id="resultsCount" class="text-xs sm:text-sm text-zinc-400">Showing 87 of 87 entries</p>
+      <p class="text-xs text-zinc-500">Click any entry for details, ratings &amp; watch tips • <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px]">/</kbd> search • <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px]">Esc</kbd> close</p>
+    </div>
+
+    <!-- Movie Catalog Container -->
+    <main id="moviesContainer">
+      <!-- Populated dynamically by JS (Grid, List, or Timeline) -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-20 bg-zinc-900/40 border border-zinc-800/80 rounded-2xl mt-4">
+      <svg class="w-12 h-12 mx-auto text-zinc-600 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75L19.5 19.5m-4.5-6.75a6.75 6.75 0 11-13.5 0 6.75 6.75 0 0113.5 0z" />
+      </svg>
+      <h3 class="text-lg font-semibold text-white">No entries match your filter</h3>
+      <p class="text-sm text-zinc-400 mt-1">Try clearing your search or selecting "All (87)".</p>
+      <button id="clearAllFiltersBtn" class="mt-4 px-4 py-2 rounded-xl bg-[#E62429] hover:bg-red-700 text-white text-sm font-semibold transition-colors">
+        Clear All Filters
+      </button>
+    </div>
+
+    <!-- Important Notes & Upcoming Section -->
+    <section class="mt-16">
+      <div class="bg-zinc-900/60 backdrop-blur-md border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+        <button
+          id="notesToggleBtn"
+          class="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-zinc-800/40 transition-colors"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#E62429]/15 border border-[#E62429]/30 flex items-center justify-center text-[#E62429] shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white">Important Notes &amp; Upcoming</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">Essential watch-order guidance &amp; 2026–2027 releases</p>
+            </div>
+          </div>
+          <svg id="notesChevron" class="w-5 h-5 text-zinc-400 transition-transform duration-300 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="notesContent" class="px-6 pb-6 pt-2 border-t border-zinc-800/70">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-[#E62429] font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                Only <strong class="text-white">MCU movies (and Loki)</strong> are part of the main MCU story. X-Men, Fantastic Four (Fox), Raimi/Amazing Spider-Man, Venom, Spider-Verse and the older Marvel movies are separate universes.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-[#E62429] font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                <strong class="text-white">Deadpool &amp; Wolverine (2024)</strong>, <strong class="text-white">The Fantastic Four: First Steps (2025)</strong> and <strong class="text-white">Spider-Man: Brand New Day (2026)</strong> are MCU movies.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-[#E62429] font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                <strong class="text-white">Daredevil:</strong> the 2003 movie is a separate universe, but the Netflix Daredevil series (3 seasons) is now MCU canon. Watch it before <em>Daredevil: Born Again</em>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-emerald-400 font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                Watch <strong class="text-emerald-300">Loki Season 1</strong> before <em>Black Widow</em>, and <strong class="text-emerald-300">Loki Season 2</strong> before <em>The Marvels</em>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-orange-400 font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                <strong class="text-white">Spider-Man:</strong> <em>Homecoming</em>, <em>Far From Home</em> and <em>No Way Home</em> are MCU. <em>No Way Home</em> connects the Raimi and Amazing Spider-Man movies to the MCU.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex gap-3">
+              <span class="text-purple-400 font-bold mt-0.5">•</span>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                <strong class="text-white">Venom: The Last Dance (2024)</strong> is the last movie of the Venom series.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-red-950/40 to-zinc-950/80 border border-red-500/30 flex gap-3 md:col-span-2">
+              <span class="text-[#E62429] font-bold mt-0.5">★</span>
+              <p class="text-sm text-zinc-200 leading-relaxed">
+                <strong class="text-red-400 uppercase tracking-wide text-xs mr-1">Upcoming:</strong>
+                Daredevil: Born Again Season 3 (Mar 2027), Avengers: Doomsday (Dec 2026, check theatre listings), Avengers: Secret Wars (2027) and Spider-Man: Beyond the Spider-Verse (2027).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 md:col-span-2">
+              <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+              </svg>
+              <p class="text-sm font-medium text-amber-200">
+                First time watching? Start with MCU movies in release order.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-xs text-zinc-500">
+      <p>All Marvel Movies — Release Order Catalog • 87 Entries (As of December 2026)</p>
+    </footer>
+  </div>
+
+  <!-- Detailed Entry Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div id="detailModalCard" class="modal-animate relative w-full max-w-lg bg-[#141418]/95 border border-zinc-700/90 rounded-2xl shadow-2xl overflow-hidden">
+      <div id="modalAccentBar" class="h-1.5 w-full bg-[#E62429]"></div>
+      <div class="p-6">
+        <!-- Close button -->
+        <button id="closeDetailModalBtn" class="absolute top-4 right-4 p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- Meta -->
+        <div class="flex flex-wrap items-center gap-2 mb-3 pr-8">
+          <span id="modalId" class="font-display text-2xl font-bold text-zinc-300">#01</span>
+          <span id="modalYear" class="px-2.5 py-0.5 rounded-md bg-zinc-800 text-zinc-200 text-xs font-semibold">1986</span>
+          <span id="modalUniverse" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border">MCU</span>
+        </div>
+
+        <!-- Title -->
+        <h2 id="modalTitle" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight mb-4">Movie Title</h2>
+
+        <!-- Watch Order Tip -->
+        <div id="modalTipBox" class="hidden mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <p id="modalTipText" class="text-xs sm:text-sm text-amber-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Watched Toggle -->
+        <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-zinc-900/90 border border-zinc-800 mb-5">
+          <div>
+            <p class="text-sm font-semibold text-white">Watch Status</p>
+            <p id="modalWatchedSub" class="text-xs text-zinc-400">Not watched yet</p>
+          </div>
+          <button id="modalWatchToggleBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="modalWatchBtnText">Mark Watched</span>
+          </button>
+        </div>
+
+        <!-- Personal Star Rating -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">My Rating</label>
+            <button id="modalClearRatingBtn" class="text-xs text-zinc-500 hover:text-zinc-300 hidden">Clear</button>
+          </div>
+          <div id="modalStars" class="flex items-center gap-1.5">
+            <!-- 5 star buttons populated by JS -->
+          </div>
+        </div>
+
+        <!-- Personal Notes -->
+        <div>
+          <label for="modalNotesInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Personal Notes</label>
+          <textarea
+            id="modalNotesInput"
+            rows="3"
+            placeholder="Write a quick review, favorite scene, or post-credits note..."
+            class="w-full p-3 bg-zinc-900 border border-zinc-800 focus:border-[#E62429] rounded-xl text-sm text-white placeholder-zinc-500 outline-none resize-none transition-colors"
+          ></textarea>
+          <p id="modalNotesSaved" class="text-[11px] text-emerald-400 mt-1.5 opacity-0 transition-opacity">Saved automatically</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Reset Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-animate bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2">Reset Watch Tracker?</h3>
+      <p class="text-sm text-zinc-400 mb-6">This will clear all watched checkmarks, star ratings, and personal notes across all 87 entries.</p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#E62429] hover:bg-red-700 text-white transition-colors">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    // Complete 87 Marvel Entries (exact data from PDF)
+    const MARVEL_DATA = [
+      { id: 1, title: "Howard the Duck", year: 1986, universe: "Other Marvel (Non-MCU)" },
+      { id: 2, title: "The Punisher", year: 1989, universe: "Other Marvel (Non-MCU)" },
+      { id: 3, title: "Captain America", year: 1990, universe: "Other Marvel (Non-MCU)" },
+      { id: 4, title: "Blade", year: 1998, universe: "Other Marvel (Non-MCU)" },
+      { id: 5, title: "X-Men", year: 2000, universe: "X-Men (Fox)" },
+      { id: 6, title: "Blade II", year: 2002, universe: "Other Marvel (Non-MCU)" },
+      { id: 7, title: "Spider-Man", year: 2002, universe: "Spider-Man (Sony)" },
+      { id: 8, title: "Daredevil", year: 2003, universe: "Other Marvel (Non-MCU)" },
+      { id: 9, title: "X2", year: 2003, universe: "X-Men (Fox)" },
+      { id: 10, title: "Hulk", year: 2003, universe: "Other Marvel (Non-MCU)" },
+      { id: 11, title: "The Punisher", year: 2004, universe: "Other Marvel (Non-MCU)" },
+      { id: 12, title: "Spider-Man 2", year: 2004, universe: "Spider-Man (Sony)" },
+      { id: 13, title: "Blade: Trinity", year: 2004, universe: "Other Marvel (Non-MCU)" },
+      { id: 14, title: "Elektra", year: 2005, universe: "Other Marvel (Non-MCU)" },
+      { id: 15, title: "Fantastic Four", year: 2005, universe: "Fantastic Four (Fox)" },
+      { id: 16, title: "X-Men: The Last Stand", year: 2006, universe: "X-Men (Fox)" },
+      { id: 17, title: "Ghost Rider", year: 2007, universe: "Other Marvel (Non-MCU)" },
+      { id: 18, title: "Spider-Man 3", year: 2007, universe: "Spider-Man (Sony)" },
+      { id: 19, title: "Fantastic Four: Rise of the Silver Surfer", year: 2007, universe: "Fantastic Four (Fox)" },
+      { id: 20, title: "Iron Man", year: 2008, universe: "MCU" },
+      { id: 21, title: "The Incredible Hulk", year: 2008, universe: "MCU" },
+      { id: 22, title: "Punisher: War Zone", year: 2008, universe: "Other Marvel (Non-MCU)" },
+      { id: 23, title: "X-Men Origins: Wolverine", year: 2009, universe: "X-Men (Fox)" },
+      { id: 24, title: "Iron Man 2", year: 2010, universe: "MCU" },
+      { id: 25, title: "Thor", year: 2011, universe: "MCU" },
+      { id: 26, title: "X-Men: First Class", year: 2011, universe: "X-Men (Fox)" },
+      { id: 27, title: "Captain America: The First Avenger", year: 2011, universe: "MCU" },
+      { id: 28, title: "Ghost Rider: Spirit of Vengeance", year: 2012, universe: "Other Marvel (Non-MCU)" },
+      { id: 29, title: "The Avengers", year: 2012, universe: "MCU" },
+      { id: 30, title: "The Amazing Spider-Man", year: 2012, universe: "Spider-Man (Sony)" },
+      { id: 31, title: "Iron Man 3", year: 2013, universe: "MCU" },
+      { id: 32, title: "The Wolverine", year: 2013, universe: "X-Men (Fox)" },
+      { id: 33, title: "Thor: The Dark World", year: 2013, universe: "MCU" },
+      { id: 34, title: "Captain America: The Winter Soldier", year: 2014, universe: "MCU" },
+      { id: 35, title: "The Amazing Spider-Man 2", year: 2014, universe: "Spider-Man (Sony)" },
+      { id: 36, title: "X-Men: Days of Future Past", year: 2014, universe: "X-Men (Fox)" },
+      { id: 37, title: "Guardians of the Galaxy", year: 2014, universe: "MCU" },
+      { id: 38, title: "Daredevil - Season 1 (Netflix)", year: 2015, universe: "Daredevil (Series)" },
+      { id: 39, title: "Avengers: Age of Ultron", year: 2015, universe: "MCU" },
+      { id: 40, title: "Ant-Man", year: 2015, universe: "MCU" },
+      { id: 41, title: "Fantastic Four", year: 2015, universe: "Fantastic Four (Fox)" },
+      { id: 42, title: "Deadpool", year: 2016, universe: "X-Men (Fox)" },
+      { id: 43, title: "Daredevil - Season 2 (Netflix)", year: 2016, universe: "Daredevil (Series)" },
+      { id: 44, title: "Captain America: Civil War", year: 2016, universe: "MCU" },
+      { id: 45, title: "X-Men: Apocalypse", year: 2016, universe: "X-Men (Fox)" },
+      { id: 46, title: "Doctor Strange", year: 2016, universe: "MCU" },
+      { id: 47, title: "Logan", year: 2017, universe: "X-Men (Fox)" },
+      { id: 48, title: "Guardians of the Galaxy Vol. 2", year: 2017, universe: "MCU" },
+      { id: 49, title: "Spider-Man: Homecoming", year: 2017, universe: "MCU" },
+      { id: 50, title: "Thor: Ragnarok", year: 2017, universe: "MCU" },
+      { id: 51, title: "Black Panther", year: 2018, universe: "MCU" },
+      { id: 52, title: "Avengers: Infinity War", year: 2018, universe: "MCU" },
+      { id: 53, title: "Deadpool 2", year: 2018, universe: "X-Men (Fox)" },
+      { id: 54, title: "Ant-Man and the Wasp", year: 2018, universe: "MCU" },
+      { id: 55, title: "Venom", year: 2018, universe: "Venom / Sony Universe" },
+      { id: 56, title: "Daredevil - Season 3 (Netflix)", year: 2018, universe: "Daredevil (Series)" },
+      { id: 57, title: "Spider-Man: Into the Spider-Verse", year: 2018, universe: "Spider-Verse (Animated)" },
+      { id: 58, title: "Captain Marvel", year: 2019, universe: "MCU" },
+      { id: 59, title: "Avengers: Endgame", year: 2019, universe: "MCU" },
+      { id: 60, title: "Dark Phoenix", year: 2019, universe: "X-Men (Fox)" },
+      { id: 61, title: "Spider-Man: Far From Home", year: 2019, universe: "MCU" },
+      { id: 62, title: "The New Mutants", year: 2020, universe: "X-Men (Fox)" },
+      { id: 63, title: "Loki - Season 1", year: 2021, universe: "Loki (Disney+ Series)" },
+      { id: 64, title: "Black Widow", year: 2021, universe: "MCU" },
+      { id: 65, title: "Shang-Chi and the Legend of the Ten Rings", year: 2021, universe: "MCU" },
+      { id: 66, title: "Venom: Let There Be Carnage", year: 2021, universe: "Venom / Sony Universe" },
+      { id: 67, title: "Eternals", year: 2021, universe: "MCU" },
+      { id: 68, title: "Spider-Man: No Way Home", year: 2021, universe: "MCU" },
+      { id: 69, title: "Morbius", year: 2022, universe: "Venom / Sony Universe" },
+      { id: 70, title: "Doctor Strange in the Multiverse of Madness", year: 2022, universe: "MCU" },
+      { id: 71, title: "Thor: Love and Thunder", year: 2022, universe: "MCU" },
+      { id: 72, title: "Black Panther: Wakanda Forever", year: 2022, universe: "MCU" },
+      { id: 73, title: "Ant-Man and the Wasp: Quantumania", year: 2023, universe: "MCU" },
+      { id: 74, title: "Guardians of the Galaxy Vol. 3", year: 2023, universe: "MCU" },
+      { id: 75, title: "Spider-Man: Across the Spider-Verse", year: 2023, universe: "Spider-Verse (Animated)" },
+      { id: 76, title: "Loki - Season 2", year: 2023, universe: "Loki (Disney+ Series)" },
+      { id: 77, title: "The Marvels", year: 2023, universe: "MCU" },
+      { id: 78, title: "Madame Web", year: 2024, universe: "Venom / Sony Universe" },
+      { id: 79, title: "Deadpool & Wolverine", year: 2024, universe: "MCU" },
+      { id: 80, title: "Venom: The Last Dance", year: 2024, universe: "Venom / Sony Universe" },
+      { id: 81, title: "Kraven the Hunter", year: 2024, universe: "Venom / Sony Universe" },
+      { id: 82, title: "Captain America: Brave New World", year: 2025, universe: "MCU" },
+      { id: 83, title: "Daredevil: Born Again - Season 1", year: 2025, universe: "Daredevil (Series)" },
+      { id: 84, title: "Thunderbolts*", year: 2025, universe: "MCU" },
+      { id: 85, title: "The Fantastic Four: First Steps", year: 2025, universe: "MCU" },
+      { id: 86, title: "Daredevil: Born Again - Season 2", year: 2026, universe: "Daredevil (Series)" },
+      { id: 87, title: "Spider-Man: Brand New Day", year: 2026, universe: "MCU" }
+    ];
+
+    // Custom Watch-Order Tips derived from the PDF Important Notes
+    const WATCH_TIPS = {
+      8: "The 2003 Daredevil movie is in a separate universe from the MCU canon Netflix series.",
+      20: "First time watching? Iron Man (2008) is the best starting point for the main MCU story.",
+      38: "Now MCU canon! Watch all 3 seasons of Netflix Daredevil before Daredevil: Born Again.",
+      43: "Now MCU canon! Continue after Season 1 before watching Season 3 and Born Again.",
+      56: "Final Netflix season — watch before starting Daredevil: Born Again (2025).",
+      63: "Watch Loki Season 1 before Black Widow (2021). Essential to the Multiverse story.",
+      64: "Watch Loki Season 1 before Black Widow for the intended release-order experience.",
+      68: "Spider-Man: No Way Home connects the Raimi (2002–2007) and Amazing (2012–2014) Spider-Man movies to the MCU.",
+      76: "Watch Loki Season 2 before The Marvels (2023).",
+      77: "Watch Loki Season 2 before The Marvels for the full Multiverse context.",
+      79: "Deadpool & Wolverine (2024) is officially an MCU movie.",
+      80: "Venom: The Last Dance (2024) is the final movie of the Venom series.",
+      83: "Watch the 3 Netflix Daredevil seasons first. Born Again Season 3 arrives Mar 2027.",
+      85: "The Fantastic Four: First Steps (2025) is officially an MCU movie (separate from Fox's movies).",
+      87: "Spider-Man: Brand New Day (2026) is an MCU movie. Next up: Avengers: Doomsday (Dec 2026) & Secret Wars (2027)."
+    };
+
+    const UNIVERSES = [
+      "All",
+      "MCU",
+      "X-Men (Fox)",
+      "Fantastic Four (Fox)",
+      "Spider-Man (Sony)",
+      "Venom / Sony Universe",
+      "Spider-Verse (Animated)",
+      "Loki (Disney+ Series)",
+      "Daredevil (Series)",
+      "Other Marvel (Non-MCU)"
+    ];
+
+    const UNIVERSE_STYLES = {
+      "MCU": "bg-red-500/15 text-red-400 border-red-500/35",
+      "X-Men (Fox)": "bg-amber-500/15 text-amber-300 border-amber-500/35",
+      "Fantastic Four (Fox)": "bg-blue-500/15 text-blue-300 border-blue-500/35",
+      "Spider-Man (Sony)": "bg-orange-500/15 text-orange-300 border-orange-500/35",
+      "Venom / Sony Universe": "bg-purple-500/15 text-purple-300 border-purple-500/35",
+      "Spider-Verse (Animated)": "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35",
+      "Loki (Disney+ Series)": "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
+      "Daredevil (Series)": "bg-rose-900/40 text-rose-300 border-rose-700/60",
+      "Other Marvel (Non-MCU)": "bg-zinc-500/15 text-zinc-300 border-zinc-600/40"
+    };
+
+    const UNIVERSE_ACCENTS = {
+      "MCU": "bg-[#E62429]",
+      "X-Men (Fox)": "bg-amber-400",
+      "Fantastic Four (Fox)": "bg-blue-500",
+      "Spider-Man (Sony)": "bg-orange-500",
+      "Venom / Sony Universe": "bg-purple-500",
+      "Spider-Verse (Animated)": "bg-fuchsia-500",
+      "Loki (Disney+ Series)": "bg-emerald-400",
+      "Daredevil (Series)": "bg-rose-700",
+      "Other Marvel (Non-MCU)": "bg-zinc-500"
+    };
+
+    // Storage Keys
+    const STORAGE_KEY_WATCHED = "marvel_movies_watched_v1";
+    const STORAGE_KEY_RATINGS = "marvel_movies_ratings_v1";
+    const STORAGE_KEY_NOTES = "marvel_movies_notes_v1";
+
+    // App State
+    let state = {
+      search: "",
+      universe: "All",
+      statusFilter: "all", // all | unwatched | watched | rated | notes
+      sortBy: "id-asc", // id-asc | id-desc | year-desc | year-asc | rating-desc
+      viewMode: "grid", // grid | list | timeline
+      watchedIds: loadSet(STORAGE_KEY_WATCHED),
+      ratings: loadObj(STORAGE_KEY_RATINGS), // { [id]: 1..5 }
+      notes: loadObj(STORAGE_KEY_NOTES),     // { [id]: string }
+      activeModalId: null,
+      highlightId: null
+    };
+
+    function loadSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function loadObj(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WATCHED, JSON.stringify([...state.watchedIds]));
+        localStorage.setItem(STORAGE_KEY_RATINGS, JSON.stringify(state.ratings));
+        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(state.notes));
+      } catch (e) {}
+    }
+
+    // Toast Notification
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+      }, 2600);
+    }
+
+    // Lightweight Confetti Celebration
+    function triggerConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#E62429", "#F59E0B", "#10B981", "#3B82F6", "#FFFFFF"];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vrot: -0.1 + Math.random() * 0.2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Check Milestones when marking watched
+    function checkMilestones(movie) {
+      const total = MARVEL_DATA.length;
+      if (state.watchedIds.size === total) {
+        triggerConfetti();
+        showToast("Legendary! You watched all 87 Marvel entries!");
+        return;
+      }
+      if (movie.universe === "MCU") {
+        const mcuAll = MARVEL_DATA.filter(m => m.universe === "MCU");
+        const mcuWatched = mcuAll.filter(m => state.watchedIds.has(m.id)).length;
+        if (mcuWatched === mcuAll.length) {
+          triggerConfetti();
+          showToast("100% MCU Complete! Assemble!");
+        }
+      }
+    }
+
+    // DOM References
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const statusFilterSelect = document.getElementById("statusFilterSelect");
+    const sortSelect = document.getElementById("sortSelect");
+    const universeFilters = document.getElementById("universeFilters");
+    const moviesContainer = document.getElementById("moviesContainer");
+    const resultsCount = document.getElementById("resultsCount");
+    const emptyState = document.getElementById("emptyState");
+    const clearAllFiltersBtn = document.getElementById("clearAllFiltersBtn");
+    const watchedStatsText = document.getElementById("watchedStatsText");
+    const watchedProgressBar = document.getElementById("watchedProgressBar");
+    const resetWatchedBtn = document.getElementById("resetWatchedBtn");
+    const toggleAnalyticsBtn = document.getElementById("toggleAnalyticsBtn");
+    const analyticsPanel = document.getElementById("analyticsPanel");
+    const universeAnalyticsGrid = document.getElementById("universeAnalyticsGrid");
+    const avgRatingStat = document.getElementById("avgRatingStat");
+
+    // Modal DOM
+    const detailModal = document.getElementById("detailModal");
+    const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
+    const modalAccentBar = document.getElementById("modalAccentBar");
+    const modalId = document.getElementById("modalId");
+    const modalYear = document.getElementById("modalYear");
+    const modalUniverse = document.getElementById("modalUniverse");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalTipBox = document.getElementById("modalTipBox");
+    const modalTipText = document.getElementById("modalTipText");
+    const modalWatchedSub = document.getElementById("modalWatchedSub");
+    const modalWatchToggleBtn = document.getElementById("modalWatchToggleBtn");
+    const modalWatchBtnText = document.getElementById("modalWatchBtnText");
+    const modalStars = document.getElementById("modalStars");
+    const modalClearRatingBtn = document.getElementById("modalClearRatingBtn");
+    const modalNotesInput = document.getElementById("modalNotesInput");
+    const modalNotesSaved = document.getElementById("modalNotesSaved");
+
+    // Reset Modal DOM
+    const resetModal = document.getElementById("resetModal");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+    // Render Universe Filter Pills
+    function renderUniversePills() {
+      universeFilters.innerHTML = UNIVERSES.map(u => {
+        const count = u === "All"
+          ? MARVEL_DATA.length
+          : MARVEL_DATA.filter(m => m.universe === u).length;
+        const isActive = state.universe === u;
+        const activeClasses = "bg-[#E62429] text-white border-[#E62429] shadow-md shadow-red-900/40";
+        const inactiveClasses = "bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-600";
+        const label = u === "All" ? `All (${count})` : `${u} (${count})`;
+
+        return `
+          <button
+            data-universe="${u}"
+            class="universe-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${isActive ? activeClasses : inactiveClasses}"
+          >
+            ${label}
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".universe-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.universe = btn.dataset.universe;
+          renderUniversePills();
+          renderMovies();
+        });
+      });
+    }
+
+    // Update Progress Bar & Analytics Dashboard
+    function updateProgressAndAnalytics() {
+      const count = state.watchedIds.size;
+      const total = MARVEL_DATA.length;
+      const pct = Math.round((count / total) * 100);
+      watchedStatsText.textContent = `Watched: ${count} / ${total} (${pct}%)`;
+      watchedProgressBar.style.width = `${pct}%`;
+      resetWatchedBtn.classList.toggle("hidden", count === 0 && Object.keys(state.ratings).length === 0 && Object.keys(state.notes).length === 0);
+
+      // Average Rating
+      const ratingVals = Object.values(state.ratings).filter(v => v >= 1 && v <= 5);
+      if (ratingVals.length > 0) {
+        const avg = (ratingVals.reduce((a, b) => a + b, 0) / ratingVals.length).toFixed(1);
+        avgRatingStat.textContent = `Avg Rating: ★ ${avg} (${ratingVals.length})`;
+      } else {
+        avgRatingStat.textContent = "Avg Rating: —";
+      }
+
+      // Per-universe breakdown
+      const uniList = UNIVERSES.filter(u => u !== "All");
+      universeAnalyticsGrid.innerHTML = uniList.map(u => {
+        const items = MARVEL_DATA.filter(m => m.universe === u);
+        const wCount = items.filter(m => state.watchedIds.has(m.id)).length;
+        const uPct = Math.round((wCount / items.length) * 100);
+        const barColor = UNIVERSE_ACCENTS[u] || "bg-zinc-500";
+        return `
+          <button data-universe="${u}" class="analytics-bar-btn text-left p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-600 transition-all group">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 group-hover:text-white truncate">${u}</span>
+              <span class="text-[11px] font-bold text-zinc-400 shrink-0">${wCount}/${items.length}</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${uPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".analytics-bar-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.universe = btn.dataset.universe;
+          renderUniversePills();
+          renderMovies();
+          moviesContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    // Toggle Watched status
+    function toggleWatched(id) {
+      const movie = MARVEL_DATA.find(m => m.id === id);
+      if (state.watchedIds.has(id)) {
+        state.watchedIds.delete(id);
+      } else {
+        state.watchedIds.add(id);
+        if (movie) checkMilestones(movie);
+      }
+      saveAll();
+      updateProgressAndAnalytics();
+      renderMovies();
+      if (state.activeModalId === id) renderModalWatchedState(id);
+    }
+
+    // Get filtered & sorted movies
+    function getFilteredMovies() {
+      const query = state.search.trim().toLowerCase();
+      let filtered = MARVEL_DATA.filter(movie => {
+        const matchesUniverse = state.universe === "All" || movie.universe === state.universe;
+        const matchesSearch = !query ||
+          movie.title.toLowerCase().includes(query) ||
+          String(movie.year).includes(query) ||
+          movie.universe.toLowerCase().includes(query) ||
+          String(movie.id) === query;
+        const isWatched = state.watchedIds.has(movie.id);
+        const hasRating = Boolean(state.ratings[movie.id]);
+        const hasNote = Boolean((state.notes[movie.id] || "").trim());
+
+        let matchesStatus = true;
+        if (state.statusFilter === "watched") matchesStatus = isWatched;
+        else if (state.statusFilter === "unwatched") matchesStatus = !isWatched;
+        else if (state.statusFilter === "rated") matchesStatus = hasRating;
+        else if (state.statusFilter === "notes") matchesStatus = hasNote;
+
+        return matchesUniverse && matchesSearch && matchesStatus;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortBy === "id-asc") return a.id - b.id;
+        if (state.sortBy === "id-desc") return b.id - a.id;
+        if (state.sortBy === "year-desc") return b.year - a.year || b.id - a.id;
+        if (state.sortBy === "year-asc") return a.year - b.year || a.id - b.id;
+        if (state.sortBy === "rating-desc") {
+          const ra = state.ratings[a.id] || 0;
+          const rb = state.ratings[b.id] || 0;
+          return rb - ra || a.id - b.id;
+        }
+        return a.id - b.id;
+      });
+
+      return filtered;
+    }
+
+    // Helper: Card HTML (Grid View)
+    function createGridCardHTML(movie) {
+      const isWatched = state.watchedIds.has(movie.id);
+      const rating = state.ratings[movie.id] || 0;
+      const hasNote = Boolean((state.notes[movie.id] || "").trim());
+      const badgeClass = UNIVERSE_STYLES[movie.universe] || UNIVERSE_STYLES["Other Marvel (Non-MCU)"];
+      const accentClass = UNIVERSE_ACCENTS[movie.universe] || "bg-zinc-600";
+      const isHighlighted = state.highlightId === movie.id;
+
+      return `
+        <article id="movie-card-${movie.id}" data-open-id="${movie.id}" class="movie-card cursor-pointer group relative flex flex-col justify-between bg-[#141418] border border-zinc-800/90 hover:border-zinc-600 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/50 ${isWatched ? "card-watched" : ""} ${isHighlighted ? "highlight-pick" : ""}">
+          <div class="h-1 w-full ${isWatched ? "bg-emerald-500" : accentClass} opacity-85"></div>
+          <div class="p-4 flex flex-col flex-1">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-display text-lg font-bold tracking-tight ${isWatched ? "text-emerald-400" : "text-zinc-400 group-hover:text-white"} transition-colors">
+                  #${String(movie.id).padStart(2, "0")}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-zinc-800/90 text-zinc-300 text-xs font-semibold">
+                  ${movie.year}
+                </span>
+              </div>
+              <button
+                data-watch-id="${movie.id}"
+                class="watch-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all duration-200 ${
+                  isWatched
+                    ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30"
+                    : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
+                }"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>${isWatched ? "Watched" : "Watch"}</span>
+              </button>
+            </div>
+
+            <h3 class="movie-title text-base font-bold text-white leading-snug mb-3 flex-1">
+              ${movie.title}
+            </h3>
+
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-800/70">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border truncate ${badgeClass}">
+                ${movie.universe}
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${rating > 0 ? `<span class="text-xs font-bold text-amber-400">★${rating}</span>` : ""}
+                ${hasNote ? `<span title="Has personal note" class="text-blue-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-6 4h4M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg></span>` : ""}
+                ${WATCH_TIPS[movie.id] ? `<span title="Watch-order tip inside" class="text-amber-400/80"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ""}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Helper: Row HTML (Compact List View)
+    function createListRowHTML(movie) {
+      const isWatched = state.watchedIds.has(movie.id);
+      const rating = state.ratings[movie.id] || 0;
+      const badgeClass = UNIVERSE_STYLES[movie.universe] || UNIVERSE_STYLES["Other Marvel (Non-MCU)"];
+      const isHighlighted = state.highlightId === movie.id;
+
+      return `
+        <div id="movie-card-${movie.id}" data-open-id="${movie.id}" class="movie-card cursor-pointer flex items-center gap-3 sm:gap-4 px-4 py-3 bg-[#141418] border border-zinc-800/90 hover:border-zinc-600 rounded-xl transition-all ${isWatched ? "card-watched" : ""} ${isHighlighted ? "highlight-pick" : ""}">
+          <span class="font-display text-base font-bold w-9 shrink-0 ${isWatched ? "text-emerald-400" : "text-zinc-500"}">#${String(movie.id).padStart(2, "0")}</span>
+          <div class="flex-1 min-w-0">
+            <p class="movie-title text-sm font-semibold text-white truncate">${movie.title}</p>
+            <div class="flex items-center gap-2 mt-0.5 sm:hidden">
+              <span class="text-xs text-zinc-400">${movie.year}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border ${badgeClass}">${movie.universe}</span>
+            </div>
+          </div>
+          <span class="hidden sm:inline text-xs font-semibold text-zinc-400 w-12 text-center shrink-0">${movie.year}</span>
+          <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${badgeClass}">${movie.universe}</span>
+          <span class="hidden sm:inline text-xs font-bold text-amber-400 w-8 text-center shrink-0">${rating > 0 ? `★${rating}` : ""}</span>
+          <button
+            data-watch-id="${movie.id}"
+            class="watch-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+              isWatched
+                ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
+                : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white"
+            }"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span class="hidden sm:inline">${isWatched ? "Watched" : "Watch"}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // Era helper for Timeline View
+    function getEra(year) {
+      if (year < 2000) return "1980s – 1990s Classics";
+      if (year < 2010) return "2000s Pre-MCU & Dawn";
+      if (year < 2020) return "2010s Infinity Saga Era";
+      return "2020s Multiverse Era";
+    }
+
+    // Render Movies Container
+    function renderMovies() {
+      const filtered = getFilteredMovies();
+      resultsCount.textContent = `Showing ${filtered.length} of ${MARVEL_DATA.length} entries`;
+
+      if (filtered.length === 0) {
+        moviesContainer.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      if (state.viewMode === "grid") {
+        moviesContainer.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${filtered.map(createGridCardHTML).join("")}</div>`;
+      } else if (state.viewMode === "list") {
+        moviesContainer.innerHTML = `<div class="space-y-2">${filtered.map(createListRowHTML).join("")}</div>`;
+      } else {
+        // Timeline View grouped by Era
+        const groups = {};
+        filtered.forEach(m => {
+          const era = getEra(m.year);
+          if (!groups[era]) groups[era] = [];
+          groups[era].push(m);
+        });
+        moviesContainer.innerHTML = `
+          <div class="space-y-10 relative pl-4 sm:pl-6 border-l-2 border-zinc-800 ml-2 sm:ml-4">
+            ${Object.entries(groups).map(([era, items]) => `
+              <div>
+                <div class="relative -ml-[25px] sm:-ml-[33px] flex items-center gap-3 mb-4">
+                  <span class="w-4 h-4 rounded-full bg-[#E62429] ring-4 ring-[#0A0A0C]"></span>
+                  <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white">${era} <span class="text-sm font-sans font-normal text-zinc-400">(${items.length})</span></h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  ${items.map(createGridCardHTML).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // Bind watch buttons (stop propagation so modal doesn't open)
+      document.querySelectorAll(".watch-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleWatched(Number(btn.dataset.watchId));
+        });
+      });
+
+      // Bind card clicks to open Detailed Modal
+      document.querySelectorAll(".movie-card").forEach(card => {
+        card.addEventListener("click", () => {
+          openDetailModal(Number(card.dataset.openId));
+        });
+      });
+    }
+
+    // Modal Functions
+    function openDetailModal(id) {
+      const movie = MARVEL_DATA.find(m => m.id === id);
+      if (!movie) return;
+      state.activeModalId = id;
+
+      modalAccentBar.className = `h-1.5 w-full ${UNIVERSE_ACCENTS[movie.universe] || "bg-[#E62429]"}`;
+      modalId.textContent = `#${String(movie.id).padStart(2, "0")}`;
+      modalYear.textContent = movie.year;
+      modalUniverse.textContent = movie.universe;
+      modalUniverse.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${UNIVERSE_STYLES[movie.universe] || UNIVERSE_STYLES["Other Marvel (Non-MCU)"]}`;
+      modalTitle.textContent = movie.title;
+
+      const tip = WATCH_TIPS[movie.id];
+      if (tip) {
+        modalTipText.textContent = tip;
+        modalTipBox.classList.remove("hidden");
+      } else {
+        modalTipBox.classList.add("hidden");
+      }
+
+      renderModalWatchedState(id);
+      renderModalStars(id);
+
+      modalNotesInput.value = state.notes[id] || "";
+      modalNotesSaved.classList.add("opacity-0");
+
+      detailModal.classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      state.activeModalId = null;
+      detailModal.classList.add("hidden");
+    }
+
+    function renderModalWatchedState(id) {
+      const isWatched = state.watchedIds.has(id);
+      if (isWatched) {
+        modalWatchedSub.textContent = "Completed!";
+        modalWatchedSub.className = "text-xs text-emerald-400 font-medium";
+        modalWatchToggleBtn.className = "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30 transition-all";
+        modalWatchBtnText.textContent = "Watched";
+      } else {
+        modalWatchedSub.textContent = "Not watched yet";
+        modalWatchedSub.className = "text-xs text-zinc-400";
+        modalWatchToggleBtn.className = "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border bg-zinc-800 border-zinc-600 text-zinc-200 hover:bg-[#E62429] hover:border-[#E62429] hover:text-white transition-all";
+        modalWatchBtnText.textContent = "Mark Watched";
+      }
+    }
+
+    function renderModalStars(id) {
+      const current = state.ratings[id] || 0;
+      modalClearRatingBtn.classList.toggle("hidden", current === 0);
+      modalStars.innerHTML = [1, 2, 3, 4, 5].map(star => `
+        <button data-star="${star}" class="star-btn p-1.5 rounded-lg hover:bg-zinc-800 transition-colors" aria-label="Rate ${star} stars">
+          <svg class="w-7 h-7 ${star <= current ? "text-amber-400 fill-amber-400" : "text-zinc-600"}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ratings[id] = Number(btn.dataset.star);
+          saveAll();
+          renderModalStars(id);
+          updateProgressAndAnalytics();
+          renderMovies();
+        });
+      });
+    }
+
+    // Highlight & Scroll to Recommended Entry
+    function focusEntry(movie) {
+      if (!movie) {
+        showToast("All matching entries are already watched!");
+        return;
+      }
+      // Clear filters so the entry is visible
+      state.search = "";
+      state.universe = "All";
+      state.statusFilter = "all";
+      state.sortBy = "id-asc";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      statusFilterSelect.value = "all";
+      sortSelect.value = "id-asc";
+      state.highlightId = movie.id;
+
+      renderUniversePills();
+      renderMovies();
+
+      const el = document.getElementById(`movie-card-${movie.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast(`Next up: #${movie.id} ${movie.title} (${movie.year})`);
+      }
+      setTimeout(() => { state.highlightId = null; }, 3500);
+    }
+
+    // Bind Controls
+    searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", !state.search);
+      renderMovies();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      state.search = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderMovies();
+    });
+    statusFilterSelect.addEventListener("change", (e) => {
+      state.statusFilter = e.target.value;
+      renderMovies();
+    });
+    sortSelect.addEventListener("change", (e) => {
+      state.sortBy = e.target.value;
+      renderMovies();
+    });
+
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.view;
+        document.querySelectorAll(".view-btn").forEach(b => {
+          b.className = b.dataset.view === state.viewMode
+            ? "view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-[#E62429] text-white"
+            : "view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white";
+        });
+        renderMovies();
+      });
+    });
+
+    clearAllFiltersBtn.addEventListener("click", () => {
+      state.search = "";
+      state.universe = "All";
+      state.statusFilter = "all";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      statusFilterSelect.value = "all";
+      renderUniversePills();
+      renderMovies();
+    });
+
+    // Recommender Buttons
+    document.getElementById("nextUpMcuBtn").addEventListener("click", () => {
+      const next = MARVEL_DATA.find(m => m.universe === "MCU" && !state.watchedIds.has(m.id));
+      focusEntry(next);
+    });
+    document.getElementById("nextUpAnyBtn").addEventListener("click", () => {
+      const next = MARVEL_DATA.find(m => !state.watchedIds.has(m.id));
+      focusEntry(next);
+    });
+    document.getElementById("randomPickBtn").addEventListener("click", () => {
+      const pool = MARVEL_DATA.filter(m => !state.watchedIds.has(m.id));
+      if (pool.length === 0) {
+        showToast("Every single entry is watched!");
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      focusEntry(pick);
+    });
+
+    // Analytics Toggle
+    toggleAnalyticsBtn.addEventListener("click", () => {
+      analyticsPanel.classList.toggle("hidden");
+    });
+
+    // Modal Events
+    closeDetailModalBtn.addEventListener("click", closeDetailModal);
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+    modalWatchToggleBtn.addEventListener("click", () => {
+      if (state.activeModalId != null) toggleWatched(state.activeModalId);
+    });
+    modalClearRatingBtn.addEventListener("click", () => {
+      if (state.activeModalId != null) {
+        delete state.ratings[state.activeModalId];
+        saveAll();
+        renderModalStars(state.activeModalId);
+        updateProgressAndAnalytics();
+        renderMovies();
+      }
+    });
+    let notesTimeout = null;
+    modalNotesInput.addEventListener("input", () => {
+      if (state.activeModalId == null) return;
+      const id = state.activeModalId;
+      state.notes[id] = modalNotesInput.value;
+      saveAll();
+      modalNotesSaved.classList.remove("opacity-0");
+      clearTimeout(notesTimeout);
+      notesTimeout = setTimeout(() => modalNotesSaved.classList.add("opacity-0"), 1200);
+      renderMovies();
+    });
+
+    // Export / Import JSON Backup
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = {
+        watched: [...state.watchedIds],
+        ratings: state.ratings,
+        notes: state.notes,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "marvel-movies-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Progress exported as JSON!");
+    });
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.watched)) state.watchedIds = new Set(data.watched);
+          if (data.ratings && typeof data.ratings === "object") state.ratings = data.ratings;
+          if (data.notes && typeof data.notes === "object") state.notes = data.notes;
+          saveAll();
+          updateProgressAndAnalytics();
+          renderMovies();
+          showToast("Progress imported successfully!");
+        } catch (err) {
+          showToast("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Reset Modal Handlers
+    resetWatchedBtn.addEventListener("click", () => resetModal.classList.remove("hidden"));
+    cancelResetBtn.addEventListener("click", () => resetModal.classList.add("hidden"));
+    confirmResetBtn.addEventListener("click", () => {
+      state.watchedIds.clear();
+      state.ratings = {};
+      state.notes = {};
+      saveAll();
+      updateProgressAndAnalytics();
+      renderMovies();
+      resetModal.classList.add("hidden");
+      showToast("All progress reset.");
+    });
+
+    // Notes Toggle
+    const notesToggleBtn = document.getElementById("notesToggleBtn");
+    const notesContent = document.getElementById("notesContent");
+    const notesChevron = document.getElementById("notesChevron");
+    notesToggleBtn.addEventListener("click", () => {
+      notesContent.classList.toggle("hidden");
+      notesChevron.classList.toggle("rotate-180");
+    });
+
+    // Keyboard Shortcuts: '/' to focus search, 'Esc' to close modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape") {
+        if (!detailModal.classList.contains("hidden")) closeDetailModal();
+        if (!resetModal.classList.contains("hidden")) resetModal.classList.add("hidden");
+      }
+    });
+
+    // Initialize
+    renderUniversePills();
+    updateProgressAndAnalytics();
+    renderMovies();
+  </script>
+</body>
+</html>
